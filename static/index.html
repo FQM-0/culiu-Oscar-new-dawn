@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#101728">
+  <meta name="description" content="New Dawn: The Boy With Nothing — a full-color 44×44 pixel adventure through six parts, from Brindlewood to the throne of Eldoria.">
+  <title>New Dawn — The Boy With Nothing | Pixel Adventure</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <div class="stage" id="stage">
+      <canvas id="game" width="960" height="600" aria-label="New Dawn pixel adventure game world"></canvas>
+      <div class="fx-vignette" aria-hidden="true"></div>
+
+      <header id="hud" class="hud is-hidden">
+        <div class="hud__left">
+          <div class="hud__chapterline">
+            <span class="hud__chapnum" id="hudChapterNum">CHAPTER 1</span>
+            <span class="hud__diamond" aria-hidden="true">◆</span>
+            <span class="hud__area" id="hudArea">Brindlewood</span>
+          </div>
+          <h1 class="hud__title" id="hudChapterTitle">The Boy With Nothing</h1>
+          <div class="hud__objective">
+            <span class="hud__arrow" aria-hidden="true">▸</span>
+            <span id="hudObjective">Climb the hill and talk to Rowan.</span>
+          </div>
+          <div class="hud__chips" id="hudChips"></div>
+        </div>
+        <div class="hud__right">
+          <div class="area-badge"><span class="area-badge__star" aria-hidden="true">✦</span><span id="areaName">Brindlewood</span></div>
+          <div class="hud__buttons">
+            <button class="icon-btn" id="journalBtn" type="button" title="Open journal (J)">
+              <span class="icon-btn__key">J</span><span>Journal</span>
+            </button>
+            <button class="icon-btn" id="leaderboardBtn" type="button" title="Open leaderboard (L)">
+              <span class="icon-btn__key">L</span><span>Ranks</span>
+            </button>
+            <button class="icon-btn" id="logoutBtn" type="button" title="Log out">
+              <span class="icon-btn__key">@</span><span>Log Out</span>
+            </button>
+            <button class="icon-btn" id="soundBtn" type="button" title="Toggle sound">
+              <span class="icon-btn__note" id="soundIcon" aria-hidden="true">♪</span><span id="soundLabel">Sound On</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="battleHud" class="battle-hud is-hidden">
+        <div class="battle-hud__panel">
+          <div class="battle-hud__title" id="battleTitle">HOLD THE LINE</div>
+          <div class="battle-hud__row">
+            <span class="battle-label" id="battleLabelA">GATE</span>
+            <span id="gateHearts" class="hearts" aria-label="Gate integrity"></span>
+            <span class="battle-divider" aria-hidden="true">|</span>
+            <span class="battle-label" id="battleLabelB">SOLDIERS HELD BACK</span>
+            <span id="foeCount" class="foe-count">0 / 8</span>
+          </div>
+        </div>
+        <div class="battle-hud__hint" id="battleHint">Move: WASD / Arrows &nbsp;·&nbsp; Strike: SPACE / E / Click</div>
+      </div>
+
+      <div id="interactPrompt" class="interact-prompt is-hidden" aria-live="polite">
+        <kbd id="interactKey">E</kbd>
+        <span id="interactText">Talk to Rowan</span>
+      </div>
+
+      <div id="toasts" class="toasts" aria-live="polite"></div>
+
+      <div id="touchControls" class="touch-controls is-hidden" aria-label="Touch controls">
+        <div class="dpad">
+          <button class="dpad__btn dpad__up" type="button" data-dir="up" aria-label="Move up">▲</button>
+          <button class="dpad__btn dpad__left" type="button" data-dir="left" aria-label="Move left">◀</button>
+          <span class="dpad__hub" aria-hidden="true"></span>
+          <button class="dpad__btn dpad__right" type="button" data-dir="right" aria-label="Move right">▶</button>
+          <button class="dpad__btn dpad__down" type="button" data-dir="down" aria-label="Move down">▼</button>
+        </div>
+        <button id="touchAction" class="touch-action" type="button">TALK</button>
+      </div>
+
+      <section id="dialogue" class="dialogue is-hidden" aria-live="polite">
+        <div class="dialogue__portrait" id="dialoguePortraitWrap">
+          <canvas id="portrait" width="88" height="88" aria-hidden="true"></canvas>
+        </div>
+        <div class="dialogue__body">
+          <div class="dialogue__head">
+            <span class="dialogue__name" id="dialogueName">Kael</span>
+            <span class="dialogue__tag" id="dialogueTag">Brindlewood</span>
+          </div>
+          <p class="dialogue__text" id="dialogueText"></p>
+          <div class="dialogue__foot">
+            <span class="dialogue__hint" id="dialogueHint">E / CLICK TO CONTINUE</span>
+            <span class="dialogue__arrow" id="dialogueArrow" aria-hidden="true">▼</span>
+          </div>
+        </div>
+      </section>
+
+      <div id="chapterCard" class="chapter-card" aria-hidden="true">
+        <div class="chapter-card__ornament" aria-hidden="true">✦ &nbsp; ✦ &nbsp; ✦</div>
+        <div class="chapter-card__inner">
+          <span class="chapter-card__eyebrow" id="cardEyebrow">CHAPTER 1</span>
+          <h2 class="chapter-card__title" id="cardTitle">The Boy With Nothing</h2>
+          <div class="chapter-card__rule" aria-hidden="true"></div>
+          <p class="chapter-card__sub" id="cardSub">Brindlewood · Eldoria</p>
+        </div>
+        <div class="chapter-card__ornament chapter-card__ornament--bottom" aria-hidden="true">✦ &nbsp; ✦ &nbsp; ✦</div>
+      </div>
+
+      <div id="fade" class="fade" aria-hidden="true">
+        <div class="fade__text" id="fadeText"></div>
+      </div>
+
+      <div id="journal" class="overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="journalTitle">
+        <div class="journal-panel">
+          <header class="journal-head">
+            <div>
+              <span class="journal-kicker">KAEL'S JOURNAL</span>
+              <h2 id="journalTitle">The Road to New Dawn</h2>
+            </div>
+            <button id="journalClose" class="close-btn" type="button" aria-label="Close journal">✕</button>
+          </header>
+          <div class="journal-body">
+            <aside class="journal-side">
+              <div class="journal-side__block">
+                <span class="side-label">CURRENT QUEST</span>
+                <h3 id="journalQuestTitle">Chapter 1 · The Boy With Nothing</h3>
+                <p id="journalQuestText">Climb the hill and talk to Rowan.</p>
+              </div>
+              <div class="journal-side__block">
+                <span class="side-label">CONTROLS</span>
+                <ul class="journal-controls">
+                  <li><span class="keys"><kbd>WASD</kbd> / <kbd>Arrows</kbd></span><span class="desc">Move</span></li>
+                  <li><span class="keys"><kbd>E</kbd> / <kbd>Space</kbd></span><span class="desc">Talk &amp; interact</span></li>
+                  <li><span class="keys"><kbd>Space</kbd> / <kbd>E</kbd></span><span class="desc">Strike in battle</span></li>
+                  <li><span class="keys"><kbd>J</kbd></span><span class="desc">Journal</span></li>
+                  <li><span class="keys"><kbd>L</kbd></span><span class="desc">Leaderboard</span></li>
+                  <li><span class="keys"><kbd>Esc</kbd></span><span class="desc">Close panels</span></li>
+                </ul>
+              </div>
+              <div class="journal-side__block journal-side__block--tip">
+                <span class="side-label">TRAVELER'S TIP</span>
+                <p>Follow the golden beacon. Characters with a <strong>!</strong> above their heads move the story forward. Walk over golden <strong>Dawnlights</strong> in Parts III–VI to collect all 200.</p>
+              </div>
+              <button id="restartBtn" class="btn btn--danger btn--small" type="button">Restart Journey</button>
+            </aside>
+            <div class="journal-chapters" id="journalChapters"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="battleFail" class="overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="battleFailTitle">
+        <div class="battle-fail-panel">
+          <span class="battle-fail-panel__eyebrow" id="battleFailEyebrow">THE GATE IS BREAKING</span>
+          <h2 id="battleFailTitle">Hold the Line!</h2>
+          <p id="battleFailText">Vargan's soldiers are pushing through. Rally beside the gate and turn them back before three reach the wall.</p>
+          <button id="retryBattleBtn" class="btn btn--primary" type="button">Hold the Line Again</button>
+        </div>
+      </div>
+
+      <section id="titleScreen" class="title-screen is-hidden" aria-labelledby="titleLogo">
+        <div class="title-screen__scrim" aria-hidden="true"></div>
+        <div class="title-screen__content">
+          <div class="title-kicker"><span class="title-kicker__line" aria-hidden="true"></span>A FULL-COLOR PIXEL ADVENTURE<span class="title-kicker__line" aria-hidden="true"></span></div>
+          <h1 class="title-logo" id="titleLogo">NEW<br><span>DAWN</span></h1>
+          <p class="title-sub">The Boy With Nothing</p>
+          <p class="title-blurb">A boy with nothing. A kingdom built by everyone. Walk the road from Brindlewood to the throne of Eldoria across six parts of courage, friendship, and stubborn hope.</p>
+          <div class="title-actions">
+            <button id="startBtn" class="btn btn--primary btn--big" type="button">▶ Begin Adventure</button>
+            <button id="continueBtn" class="btn btn--ghost btn--big is-hidden" type="button">Continue Journey</button>
+            <button id="titleLeaderboardBtn" class="btn btn--ghost btn--big" type="button">Leaderboard</button>
+          </div>
+          <div class="title-account">
+            <span class="title-account__label">SIGNED IN AS</span>
+            <strong id="titleAccountName">—</strong>
+            <button id="titleLogoutBtn" class="title-account__logout" type="button">Log Out</button>
+          </div>
+          <div class="title-features" aria-label="Game features">
+            <span>44×44 pixel heroes</span>
+            <span>29 story chapters</span>
+            <span>Parts I – VI</span>
+            <span>200 Dawnlights to find</span>
+          </div>
+          <div class="title-controls" aria-label="Controls">
+            <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+            <span><kbd>E</kbd> Talk &amp; Interact</span>
+            <span><kbd>J</kbd> Journal</span>
+          </div>
+        </div>
+        <div class="title-version">A tale of Eldoria &nbsp;·&nbsp; Parts I – VI</div>
+      </section>
+
+      <section id="endingScreen" class="ending is-hidden" aria-labelledby="endingTitle">
+        <div class="ending__scrim" aria-hidden="true"></div>
+        <div class="ending__panel">
+          <div class="ending__eyebrow" id="endingEyebrow">CHAPTER VIII COMPLETE</div>
+          <h2 class="ending__title" id="endingTitle">ACT I COMPLETE</h2>
+          <p class="ending__sub" id="endingSub">The kingdom is only beginning.</p>
+          <blockquote class="ending__quote" id="endingQuote">“A KINGDOM IS NOT BUILT BY ONE PERSON,<br>BUT BY EVERYONE WHO BELIEVES IN IT.”</blockquote>
+          <div class="ending__stats" id="endingStats"></div>
+          <p class="ending__run is-hidden" id="endingRunStatus" role="status"></p>
+          <div class="ending__actions">
+            <button id="nextPartBtn" class="btn btn--primary" type="button">▶ Begin Part II</button>
+            <button id="exploreBtn" class="btn btn--ghost" type="button">Keep Exploring</button>
+            <button id="endingLeaderboardBtn" class="btn btn--ghost" type="button">Leaderboard</button>
+            <button id="replayBtn" class="btn btn--ghost" type="button">Play Again</button>
+          </div>
+          <p class="ending__credit">Based on the story “The Boy With Nothing” &nbsp;·&nbsp; New Dawn</p>
+        </div>
+      </section>
+
+      <div id="leaderboard" class="overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="leaderboardTitle">
+        <div class="leaderboard-panel">
+          <header class="journal-head leaderboard-head">
+            <div>
+              <span class="journal-kicker">HALL OF DAWN</span>
+              <h2 id="leaderboardTitle">Fastest Journeys</h2>
+            </div>
+            <button id="leaderboardClose" class="close-btn" type="button" aria-label="Close leaderboard">✕</button>
+          </header>
+          <div class="leaderboard-body">
+            <p class="leaderboard-sub">Ranked by total journey time to reach the final ending. Best time per account.</p>
+            <div id="leaderboardMe" class="leaderboard-me"></div>
+            <div id="leaderboardList" class="leaderboard-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <section id="authScreen" class="auth-screen" aria-labelledby="authTitle">
+        <div class="auth-screen__scrim" aria-hidden="true"></div>
+        <div class="auth-panel">
+          <div class="auth-kicker">A FULL-COLOR 44×44 PIXEL ADVENTURE</div>
+          <h2 class="auth-title" id="authTitle">NEW <span>DAWN</span></h2>
+          <p class="auth-sub">Create an account with a unique username to begin your journey and record your speed on the Hall of Dawn leaderboard.</p>
+          <div class="auth-tabs" role="tablist" aria-label="Account actions">
+            <button id="authLoginTab" class="auth-tab is-active" type="button" role="tab" aria-selected="true">Log In</button>
+            <button id="authRegisterTab" class="auth-tab" type="button" role="tab" aria-selected="false">Create Account</button>
+          </div>
+          <form id="authForm" class="auth-form" autocomplete="on" novalidate>
+            <label class="auth-field">
+              <span>Username</span>
+              <input id="authUsername" name="username" type="text" maxlength="20" autocomplete="username" placeholder="3–20 letters, numbers, or _" required>
+            </label>
+            <label class="auth-field">
+              <span>Password</span>
+              <input id="authPassword" name="password" type="password" maxlength="128" autocomplete="current-password" placeholder="At least 4 characters" required>
+            </label>
+            <p id="authMessage" class="auth-message" role="alert"></p>
+            <button id="authSubmit" class="btn btn--primary btn--big auth-submit" type="submit">▶ Log In &amp; Play</button>
+          </form>
+          <p class="auth-foot">Your best completion time is saved to your account.<br><span id="authChecking">Checking server…</span></p>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
